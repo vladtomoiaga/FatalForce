@@ -4,9 +4,6 @@ import plotly.express as px
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# This might be helpful:
-# from collections import Counter
-
 pd.options.display.float_format = '{:,.2f}'.format
 
 # TODO Load the Data
@@ -335,6 +332,32 @@ df_cities.index = df_cities.index.str.split(",").str[0]
 fig = px.pie(labels=df_cities.index, values=df_cities.values, title="The top 10 cities with the most police killings", names=df_cities.index)
 fig.update_traces(textposition='inside', textfont_size=15, textinfo='percent')
 fig.show()
+
+# TODO Rate of Death by Race
+df_share_race_city["city_full"] = (df_share_race_city["City"].str.replace("city", "").str.replace("CDP", "").str.replace("town", "").str.strip() +
+                                   ", " + df_share_race_city["Geographic area"].str.strip())
+df_state_city = df_fatalities["city_full"].value_counts(ascending=False).head(10)
+df_top_cities = df_share_race_city[df_share_race_city["city_full"].isin(df_state_city.index)]
+
+x = np.arange(len(df_top_cities))
+width = 0.15
+multiplier = 0
+
+fig, ax = plt.subplots(layout='constrained')
+
+for attribute, measurement in df_top_cities.iloc[:, 2:-1].items():
+    offset = width * multiplier
+    rects = ax.bar(x + offset, measurement, width, label=attribute)
+    ax.bar_label(rects, padding=3)
+    multiplier += 1
+
+ax.set_xticks(x + width)
+ax.set_xlabel("Cities")
+ax.set_ylabel("Values (Mean)")
+ax.set_xticklabels(df_top_cities["city_full"])
+ax.legend()
+plt.title("Subsections Showing the Racial Makeup in the Top 10 Cities")
+plt.show()
 
 # TODO Choropleth Map of Police Killings by US State
 df_states = df_fatalities.groupby(["state"], as_index=False).size()
